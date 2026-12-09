@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from chatbot import (
     SYSTEM_PROMPT, llm_deepseek, keep_recent_messages,
-    keep_recent_messages_with_tools, get_llm_with_tools, collect_stream_message,
+    keep_recent_messages_with_tools, get_llm_with_tools, astream_message,
 )
 from session_manager import SessionManager
 from tool_registry import TOOL_MAP
@@ -124,11 +124,25 @@ async def streaming_chat(request: ChatRequest):
 
                 trimmed = keep_recent_messages_with_tools(raw_messages, max_pairs=10)
 
-                # 流式收集完整 AIMessage
-                full_msg = collect_stream_message(llm_with_tools, trimmed)
+                # 真流式:边收边吐 token,同时累积完整 AIMessage(为了拿 tool_calls)
+                full_msg = None
+                emitted_text = False
+                async for chunk in llm_with_tools.astream(trimmed):
+                    if full_msg is None:
+                        full_msg = chunk
+                    else:
+                        full_msg += chunk
+                    if chunk.content:
+                        emitted_text = True
+                        yield f"data: {json.dumps({'token': chunk.content}, ensure_ascii=False)}\n\n"
+                        await asyncio.sleep(0)
 
                 # 检查是否调用了工具
-                if full_msg.tool_calls and len(full_msg.tool_calls) > 0:
+                if full_msg is not None and full_msg.tool_calls and len(full_msg.tool_calls) > 0:
+                    # 本轮若已吐出文本又转为工具调用(DeepSeek 偶发),通知前端丢弃这段文本
+                    if emitted_text:
+                        yield f"data: {json.dumps({'reset': True})}\n\n"
+
                     # 保存 AI 的工具调用消息到 session
                     session_manager.add_message(
                         session_id, "assistant",
@@ -181,12 +195,8 @@ async def streaming_chat(request: ChatRequest):
                     # 继续循环，让 LLM 根据工具结果生成回复
                     continue
 
-                # 没有工具调用 — 这是最终文本回复
-                reply_content = full_msg.content if full_msg.content else ""
-
-                if reply_content:
-                    yield f"data: {json.dumps({'token': reply_content}, ensure_ascii=False)}\n\n"
-                    await asyncio.sleep(0)
+                # 没有工具调用 — 这是最终文本回复(已在 astream 过程中逐 token 吐出)
+                reply_content = full_msg.content if full_msg and full_msg.content else ""
 
                 # 将最终回复存入 session
                 session_manager.add_message(session_id, "assistant", reply_content)

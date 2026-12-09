@@ -17,7 +17,7 @@ def search_knowledge_base(query: str) -> str:
     except Exception as e:
         return f"知识库检索失败:{e}"
     if not hits:
-        return "知识库暂无相关内容。"
+        return "知识库暂无相关内容。请如实告知用户暂无该信息，建议联系人工客服，不要编造。"
     return "\n\n".join(f"[来源:{source}]\n{text}" for text, source, _ in hits)
 
 

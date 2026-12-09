@@ -44,11 +44,12 @@ export function clearSession() {
  * @param {function} callbacks.onDone - 回复完成
  * @param {function} callbacks.onError - 发生错误
  * @param {function} callbacks.onStart - 连接建立
+ * @param {function} callbacks.onReset - 丢弃本轮已渲染的文本（模型先说话后转为工具调用时）
  * @param {function} callbacks.onFinish - 最终清理（无论成功/失败）
  * @returns {Promise<void>}
  */
 export async function streamChat(sessionId, message, callbacks) {
-  const { onToken, onDone, onError, onStart, onFinish, onToolStatus } = callbacks
+  const { onToken, onDone, onError, onStart, onFinish, onToolStatus, onReset } = callbacks
 
   try {
     const resp = await fetch('/api/chat/stream', {
@@ -91,6 +92,8 @@ export async function streamChat(sessionId, message, callbacks) {
           const event = JSON.parse(match[1])
           if (event.token && onToken) {
             onToken(event.token)
+          } else if (event.reset && onReset) {
+            onReset()
           } else if (event.tool_status && onToolStatus) {
             onToolStatus(event.tool_status)
           } else if (event.done && onDone) {

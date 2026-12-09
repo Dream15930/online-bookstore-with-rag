@@ -110,15 +110,24 @@ def get_llm_with_tools():
     return llm_deepseek.bind_tools(ALL_TOOLS)
 
 
-def collect_stream_message(llm, messages):
+async def astream_message(llm, messages, on_token=None):
     """
-    流式调用 LLM 并收集完整 AIMessage。
-    返回完整的 AIMessage 对象。
+    异步流式调用 LLM：边收边把 content 通过 on_token 回调吐出，
+    同时累积出完整 AIMessage（用于取 tool_calls）。
+
+    参数:
+        llm: 绑定工具的 LLM 实例
+        messages: 消息列表
+        on_token: 可选，同步回调 f(text)，收到一段文本就立即调用
+    返回:
+        完整的 AIMessage
     """
     full_msg = None
-    for chunk in llm.stream(messages):
+    async for chunk in llm.astream(messages):
         if full_msg is None:
             full_msg = chunk
         else:
             full_msg += chunk
+        if on_token is not None and chunk.content:
+            on_token(chunk.content)
     return full_msg

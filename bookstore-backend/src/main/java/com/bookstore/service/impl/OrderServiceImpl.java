@@ -1,6 +1,7 @@
 package com.bookstore.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bookstore.dto.OrderVO;
 import com.bookstore.dto.ReviewRequest;
@@ -44,7 +45,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void place(Long userId, String address) {
+    public Long place(Long userId, String address) {
         LambdaQueryWrapper<CartItem> qw = new LambdaQueryWrapper<>();
         qw.eq(CartItem::getUserId, userId);
         List<CartItem> cartItems = cartItemMapper.selectList(qw);
@@ -52,11 +53,16 @@ public class OrderServiceImpl implements OrderService {
             throw ErrorCode.CART_EMPTY.ex();
         }
 
-        // 用 SELECT ... FOR UPDATE 悲观锁一次性校验库存并扣减
-        // 缓存查询结果，避免后续重复查询
+        // 用 SELECT ... FOR UPDATE 悲观锁一次性校验库存并扣减。
+        // 必须按 bookId 升序加锁：两笔订单若分别持有 A、B 并同时请求对方持有的行，
+        // 会形成循环等待而死锁；全局一致的加锁顺序可以打破这个环。
+        List<CartItem> lockedOrder = cartItems.stream()
+                .sorted(java.util.Comparator.comparing(CartItem::getBookId))
+                .toList();
+
         BigDecimal total = BigDecimal.ZERO;
         java.util.Map<Long, Book> bookCache = new java.util.HashMap<>();
-        for (CartItem item : cartItems) {
+        for (CartItem item : lockedOrder) {
             Book book = bookMapper.selectByIdForUpdate(item.getBookId());
             if (book == null || book.getStatus() == 0) {
                 throw new BizException(ErrorCode.BOOK_OFF_SHELF.getCode(),
@@ -79,7 +85,7 @@ public class OrderServiceImpl implements OrderService {
         order.setOrderNo(generateOrderNo());
         order.setAddress(address);
         order.setTotalAmount(total);
-        order.setStatus("paid");
+        order.setStatus("pending");
         orderMapper.insert(order);
         log.info("新订单创建: orderNo={}, userId={}, amount={}", order.getOrderNo(), userId, order.getTotalAmount());
 
@@ -96,6 +102,7 @@ public class OrderServiceImpl implements OrderService {
 
         // 清空购物车
         cartItemMapper.delete(qw);
+        return order.getId();
     }
 
     @Override
@@ -122,11 +129,27 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public OrderVO detailForUser(Long orderId, Long userId) {
+        LambdaQueryWrapper<Order> qw = new LambdaQueryWrapper<>();
+        qw.eq(Order::getUserId, userId).eq(Order::getId, orderId);
+        Order order = orderMapper.selectOne(qw);
+        return order != null ? convertToVO(order) : null;
+    }
+
+    @Override
     public void updateStatus(Long orderId, String status) {
-        Order order = orderMapper.selectById(orderId);
-        if (order != null) {
-            order.setStatus(status);
-            orderMapper.updateById(order);
+        if (!"shipped".equals(status)) {
+            throw ErrorCode.ORDER_STATUS_ERROR.ex();
+        }
+
+        LambdaUpdateWrapper<Order> update = new LambdaUpdateWrapper<>();
+        update.eq(Order::getId, orderId)
+                .eq(Order::getStatus, "paid")
+                .set(Order::getStatus, "shipped");
+
+        int affectedRows = orderMapper.update(null, update);
+        if (affectedRows == 0) {
+            throw ErrorCode.ORDER_STATUS_ERROR.ex();
         }
     }
 
@@ -136,11 +159,16 @@ public class OrderServiceImpl implements OrderService {
         if (order == null || !order.getUserId().equals(userId)) {
             throw ErrorCode.ACCESS_DENIED.ex();
         }
-        if (!"shipped".equals(order.getStatus())) {
+
+        LambdaUpdateWrapper<Order> update = new LambdaUpdateWrapper<>();
+        update.eq(Order::getId, orderId)
+                .eq(Order::getUserId, userId)
+                .eq(Order::getStatus, "shipped")
+                .set(Order::getStatus, "completed");
+        int affectedRows = orderMapper.update(null, update);
+        if (affectedRows == 0) {
             throw ErrorCode.ORDER_STATUS_ERROR.ex();
         }
-        order.setStatus("completed");
-        orderMapper.updateById(order);
     }
 
     @Override

@@ -134,10 +134,6 @@ CREATE TABLE `reviews` (
 -- 初始数据
 -- ============================================
 
--- 管理员: admin / 123456   会员: testuser / 123456
-INSERT INTO `users` (`username`, `password`, `role`, `status`) VALUES
-('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 'super_admin', 1),
-('testuser', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 'member', 1);
 
 -- 分类
 INSERT INTO `categories` (`id`, `name`) VALUES

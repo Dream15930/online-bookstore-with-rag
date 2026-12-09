@@ -1,0 +1,54 @@
+{"q": "退换货需要几天内申请？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "7 天内支持无理由退货"}
+{"q": "因为质量问题换货有时间限制吗？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "15 天内支持因质量问题换货"}
+{"q": "满多少金额可以免运费？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "满 99 元免运费"}
+{"q": "不满包邮门槛要收多少运费？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "收取 8 元运费"}
+{"q": "下单后多久发货？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "24 小时内发货"}
+{"q": "一线城市大概几天能送到？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "1 至 2 天送达"}
+{"q": "退款多久能到账？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "1 至 3 个工作日内原路退回"}
+{"q": "非质量问题的退货运费谁承担？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "往返运费由用户承担"}
+{"q": "你们支持哪些支付方式？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "微信支付、支付宝、银联在线支付"}
+{"q": "下单后订单会保留多久？", "type": "negative"}
+{"q": "怎么开具发票？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "电子普通发票"}
+{"q": "电子发票多久发到邮箱？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "24 小时内发送到用户预留的邮箱"}
+{"q": "会员买书打几折？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "9.5 折优惠"}
+{"q": "新人礼包有什么优惠券？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "满 100 减 20"}
+{"q": "积分是怎么获得的？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "每消费 1 元可获得 1 个积分"}
+{"q": "100 积分能抵多少钱？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "100 积分抵扣 1 元现金"}
+{"q": "积分有效期是多久？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "有效期为 12 个月"}
+{"q": "写评价能拿多少积分？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "完成订单评价可获得额外 20 积分奖励"}
+{"q": "港澳台地区能配送吗？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "港澳台及海外地区暂不支持配送"}
+{"q": "人工客服的工作时间是什么时候？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "9:00 至 21:00"}
+{"q": "客服邮箱是多少？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "service@shuxiang-books.com"}
+{"q": "客服电话是多少？", "type": "negative"}
+{"q": "客服会向我要密码吗？", "type": "positive", "gold_source": "policies.md", "gold_keyword": "凡索要均为诈骗"}
+{"q": "《活着》这本书讲了什么？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "余华的代表作"}
+{"q": "《百年孤独》值得读吗？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "魔幻现实主义巅峰之作"}
+{"q": "《三体》是一本什么样的书？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "刘慈欣的科幻史诗"}
+{"q": "有没有适合和孩子一起读的书？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "适合亲子共读"}
+{"q": "《人类简史》讲的是什么？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "从智人到现代社会的演化历程"}
+{"q": "《万历十五年》的作者是谁？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "黄仁宇"}
+{"q": "给 3 到 6 岁孩子推荐什么书？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "适合 3 至 6 岁儿童睡前阅读"}
+{"q": "想养成好习惯看哪本书？", "type": "positive", "gold_source": "book_guides.md", "gold_keyword": "《原子习惯》"}
+{"q": "你们店今天卖了多少本书？", "type": "negative"}
+{"q": "你们支持比特币支付吗？", "type": "negative"}
+{"q": "你们在成都有实体门店吗？", "type": "negative"}
+{"q": "退货寄回的具体地址是什么？", "type": "negative"}
+{"q": "你们支持货到付款吗？", "type": "negative"}
+{"q": "《人类简史》的作者获得过哪些奖项？", "type": "negative"}
+{"q": "你们书店成立多少年了？", "type": "negative"}
+{"q": "缺货的书可以预定吗？", "type": "negative"}
+{"q": "退货需要扣手续费吗？", "type": "negative", "note": "KB 只说明运费承担方，未提手续费"}
+{"q": "发票可以开增值税专用发票吗？", "type": "negative", "note": "KB 只写电子普通发票"}
+{"q": "金卡会员具体打几折？", "type": "negative", "note": "KB 只说等级越高折扣越大，无具体数字"}
+{"q": "积分多久到账？", "type": "negative", "note": "KB 只写消费得积分，无到账时效"}
+{"q": "退货后评价积分会退回吗？", "type": "negative", "note": "KB 无此说明"}
+{"q": "支持花呗分期吗？", "type": "negative", "note": "KB 只列微信/支付宝/银联，未提花呗分期"}
+{"q": "会员折扣和优惠券能叠加使用吗？", "type": "negative", "note": "KB 答『以活动页面说明为准』，等于未作答"}
+{"q": "退货运费险有吗？", "type": "negative", "note": "KB 无运费险"}
+{"q": "下单后可以取消订单吗？", "type": "negative", "note": "KB 无取消流程"}
+{"q": "可以指定只用顺丰吗？", "type": "negative", "note": "KB 说默认顺丰/京东，未说用户可选"}
+{"q": "图书质量问题的赔偿标准是什么？", "type": "negative", "note": "KB 只提运费由书店承担，无赔偿标准"}
+{"q": "发票丢了可以重开吗？", "type": "negative", "note": "KB 无重开说明"}
+{"q": "可以修改收货地址吗？", "type": "negative", "note": "KB 只说明收集地址，未说如何修改"}
+{"q": "学生有专属优惠吗？", "type": "negative", "note": "KB 只有会员折扣"}
+{"q": "积分可以兑换礼品吗？", "type": "negative", "note": "KB 只说抵扣现金，不可提现转让"}

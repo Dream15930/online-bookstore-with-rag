@@ -1,8 +1,11 @@
 package com.bookstore.controller;
 
+import com.bookstore.dto.OrderVO;
 import com.bookstore.exception.BizException;
+import com.bookstore.exception.ErrorCode;
 import com.bookstore.util.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,9 +16,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
-    public Result<Void> handleBiz(BizException e) {
+    public ResponseEntity<Result<Void>> handleBiz(BizException e) {
         log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
-        return Result.error(e.getCode(), e.getMessage());
+        Result<Void> body = Result.<Void>error(e.getCode(), e.getMessage());
+        if(e.getCode() == ErrorCode.ORDER_STATUS_ERROR.getCode()){
+            return ResponseEntity.status(409).body(body);
+        }else{
+            return ResponseEntity.ok(body);
+        }
+
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

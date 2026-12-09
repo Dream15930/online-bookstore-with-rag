@@ -8,7 +8,7 @@ import threading
 from typing import List
 
 from .config import CHROMA_DIR, COLLECTION_NAME, EMBEDDING_MODEL, RERANK_MODEL
-from .loader import iter_knowledge_files, split_into_chunks
+from .loader import CHUNKER_VERSION, iter_knowledge_files, split_into_chunks
 
 _lock = threading.Lock()
 _embedding_model = None
@@ -60,9 +60,13 @@ def embed_chunk(chunk: str) -> List[float]:
 
 
 def file_hash(file_path: str) -> str:
-    """计算文件 md5，内容不变则 hash 不变。"""
+    """计算文件 md5，内容不变则 hash 不变。
+
+    混入切分策略版本号：切分逻辑变了即使文件内容没变也要重建索引，
+    否则会继续用旧策略切出来的向量。
+    """
     with open(file_path, "rb") as f:
-        return hashlib.md5(f.read()).hexdigest()
+        return hashlib.md5(f.read() + CHUNKER_VERSION.encode("utf-8")).hexdigest()
 
 
 def save_embeddings(chunks: List[str], source_name: str, file_path: str) -> None:

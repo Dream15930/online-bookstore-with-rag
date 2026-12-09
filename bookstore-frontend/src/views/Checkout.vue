@@ -36,8 +36,8 @@
         <span class="final">&yen;{{ total.toFixed(2) }}</span>
       </div>
 
-      <button class="pill pay" @click="handlePay" :disabled="paying">
-        {{ paying ? '支付中…' : '立即支付' }}
+      <button class="pill pay" @click="handleSubmit" :disabled="submitting">
+        {{ submitting ? '提交中…' : '提交订单' }}
       </button>
     </div>
   </div>
@@ -58,7 +58,7 @@ const items = ref([])
 const addresses = ref([])
 const selectedAddrId = ref(null)
 const customAddress = ref('')
-const paying = ref(false)
+const submitting = ref(false)
 const total = computed(() => items.value.reduce((s, i) => s + i.price * i.quantity, 0))
 
 const finalAddress = computed(() => {
@@ -78,16 +78,24 @@ function selectCustom() {
   customAddress.value = ''
 }
 
-async function handlePay() {
+async function handleSubmit() {
+  if (submitting.value) return
+
   const addr = finalAddress.value
-  if (!addr.trim()) { ElMessage.warning('请选择或填写收货地址'); return }
-  paying.value = true
+  if (!addr.trim()) {
+    ElMessage.warning('请选择或填写收货地址')
+    return
+  }
+
+  submitting.value = true
   try {
-    await placeOrder({ address: addr })
+    const { data: orderId } = await placeOrder({ address: addr })
     cartStore.fetchCount()
-    ElMessage.success('支付成功！')
-    router.push('/orders')
-  } finally { paying.value = false }
+    ElMessage.success('订单已创建')
+    await router.push(`/order/${orderId}`)
+  } finally {
+    submitting.value = false
+  }
 }
 
 onMounted(async () => {

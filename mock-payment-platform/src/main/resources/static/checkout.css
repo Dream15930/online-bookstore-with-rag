@@ -1,0 +1,102 @@
+:root {
+    font-family: "Microsoft YaHei", system-ui, sans-serif;
+    color: #17242a;
+    background: #eff4f3;
+}
+
+body {
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+}
+
+.checkout {
+    box-sizing: border-box;
+    width: min(100%, 420px);
+    padding: clamp(24px, 6vw, 36px);
+    border: 1px solid #d8e3e0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 36px #18362d10;
+}
+
+h1 {
+    margin: 0 0 28px;
+    font-size: 1.25rem;
+}
+
+dl, dd {
+    margin: 0;
+}
+
+dt {
+    color: #495d5b;
+    font-size: 0.875rem;
+}
+
+.amount dd {
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.status {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #d8e3e0;
+}
+
+.status dd {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.payment-form {
+    margin-top: 24px;
+}
+
+.payment-actions {
+    display: grid;
+    gap: 10px;
+}
+
+button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #17604d;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover { background: #124b3c; }
+button:focus-visible { outline: 3px solid #26836a; outline-offset: 3px; }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+.payment-failure {
+    border: 1px solid #d8e3e0;
+    color: #294842;
+    background: #fff;
+}
+
+.payment-failure:hover { background: #eff4f3; }
+
+.payment-error {
+    margin: 12px 0 0;
+    color: #9f3028;
+    font-size: 0.875rem;
+}

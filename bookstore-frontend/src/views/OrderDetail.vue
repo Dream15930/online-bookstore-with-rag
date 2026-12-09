@@ -38,7 +38,13 @@
         合计金额 <span class="num">&yen;{{ order.totalAmount }}</span>
       </div>
 
-      <div class="action" v-if="order.status === 'shipped'">
+      <div class="action" v-if="order.status === 'pending'">
+        <button class="pill" @click="handlePay" :disabled="paying">
+          {{ paying ? '正在打开收银台…' : '去支付' }}
+        </button>
+      </div>
+
+      <div class="action" v-else-if="order.status === 'shipped'">
         <button class="pill" @click="handleComplete" :disabled="completing">
           {{ completing ? '处理中…' : '确认收货' }}
         </button>
@@ -63,18 +69,27 @@
         </template>
       </div>
     </div>
+
+    <el-dialog v-model="checkoutVisible" title="支付收银台" width="min(540px, calc(100vw - 32px))"
+      align-center append-to-body destroy-on-close :close-on-click-modal="false" @close="load">
+      <iframe v-if="checkoutUrl" class="checkout-frame"
+        :src="checkoutUrl" title="模拟支付收银台" referrerpolicy="no-referrer" />
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { getOrderDetail, completeOrder, reviewOrder } from '../api/order'
+import { getOrderDetail, startPayment, completeOrder, reviewOrder } from '../api/order'
 import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const order = ref(null)
 const loading = ref(false)
+const paying = ref(false)
+const checkoutVisible = ref(false)
+const checkoutUrl = ref('')
 const completing = ref(false)
 const reviewing = ref(false)
 const rating = ref(5)
@@ -89,6 +104,27 @@ async function load() {
   try { const res = await getOrderDetail(route.params.id); order.value = res.data } finally { loading.value = false }
 }
 
+async function handlePay() {
+  if (paying.value || order.value?.status !== 'pending') return
+
+  paying.value = true
+  try {
+    const { data: url } = await startPayment(order.value.id)
+    if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) {
+      ElMessage.error('收银台地址无效')
+      return
+    }
+    checkoutUrl.value = url
+    checkoutVisible.value = true
+  } finally {
+    paying.value = false
+  }
+}
+
+function refreshRestoredOrder(event) {
+  if (event.persisted) load()
+}
+
 async function handleComplete() {
   completing.value = true
   try { await completeOrder(order.value.id); ElMessage.success('已确认收货'); load() } finally { completing.value = false }
@@ -100,10 +136,22 @@ async function handleReview() {
   try { await reviewOrder(order.value.id, { content: reviewContent.value, rating: rating.value }); ElMessage.success('评价成功'); load() } finally { reviewing.value = false }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  window.addEventListener('pageshow', refreshRestoredOrder)
+})
+onUnmounted(() => window.removeEventListener('pageshow', refreshRestoredOrder))
 </script>
 
 <style scoped>
+.checkout-frame {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 60vh, 435px);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
 .order-detail {
   max-width: 780px;
   margin: 0 auto;

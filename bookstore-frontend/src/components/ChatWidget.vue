@@ -184,6 +184,10 @@ async function sendMessage() {
       messages.value[aiIndex].content += token
       scrollToBottom()
     },
+    onReset() {
+      // 模型先说了半句话又转去调用工具，丢弃这段已渲染文本
+      messages.value[aiIndex].content = ''
+    },
     onToolStatus(status) {
       toolStatus.value = status
       scrollToBottom()

@@ -1,0 +1,75 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: bookstore_new
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次初始化数据目录时自动导入建表 + 种子数据
+      - ./bookstore.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./payment-kafka.sql:/docker-entrypoint-initdb.d/02-payment-kafka.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./bookstore-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: bookstore_new
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      PAYMENT_CALLBACK_SECRET: ${PAYMENT_CALLBACK_SECRET}
+      PAYMENT_PLATFORM_BASE_URL: ${PAYMENT_PLATFORM_BASE_URL:-http://localhost:8082}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}
+      APP_PORT: "8080"
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ai:
+    build: ./python-AI
+    restart: unless-stopped
+    environment:
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: bookstore_new
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      # 国内下载 HuggingFace 模型加速（可选）
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+      TZ: Asia/Shanghai
+    volumes:
+      - hf-cache:/app/.cache/huggingface
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ./bookstore-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - ai
+
+volumes:
+  mysql-data:
+  hf-cache:

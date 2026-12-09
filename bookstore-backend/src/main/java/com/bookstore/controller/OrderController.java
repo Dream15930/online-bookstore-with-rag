@@ -4,9 +4,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.bookstore.dto.OrderRequest;
 import com.bookstore.dto.OrderVO;
 import com.bookstore.dto.ReviewRequest;
+import com.bookstore.exception.ErrorCode;
+import com.bookstore.service.OrderPaymentService;
 import com.bookstore.service.OrderService;
 import com.bookstore.util.Result;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,16 +18,18 @@ import org.springframework.web.bind.annotation.*;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderPaymentService orderPaymentService;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, OrderPaymentService orderPaymentService) {
         this.orderService = orderService;
+        this.orderPaymentService = orderPaymentService;
     }
 
     @PostMapping
-    public Result<Void> place(Authentication auth, @Valid @RequestBody OrderRequest req) {
+    public Result<Long> place(Authentication auth, @Valid @RequestBody OrderRequest req) {
         Long userId = Long.valueOf(auth.getName());
-        orderService.place(userId, req.getAddress());
-        return Result.ok();
+        Long orderId = orderService.place(userId, req.getAddress());
+        return Result.ok(orderId);
     }
 
     @GetMapping
@@ -37,8 +42,14 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public Result<OrderVO> detail(@PathVariable Long id) {
-        return Result.ok(orderService.detail(id));
+    public ResponseEntity<Result<OrderVO>> detail(Authentication auth, @PathVariable Long id) {
+        OrderVO order = orderService.detailForUser(id, Long.valueOf(auth.getName()));
+        if (order == null){
+            return ResponseEntity.status(404).body(
+                    Result.<OrderVO>error(ErrorCode.ORDER_NOT_FOUND.getCode(),
+                            ErrorCode.ORDER_NOT_FOUND.getMessage()));
+        }
+        return ResponseEntity.ok(Result.ok(order));
     }
 
     @PutMapping("/{id}/complete")
@@ -54,5 +65,12 @@ public class OrderController {
         Long userId = Long.valueOf(auth.getName());
         orderService.review(id, userId, req);
         return Result.ok();
+    }
+
+    @PostMapping("/{id}/payment")
+    public Result<String> pay(Authentication auth, @PathVariable Long id) {
+        Long userId = Long.valueOf(auth.getName());
+        String checkoutUrl = orderPaymentService.startPayment(id, userId);
+        return Result.ok(checkoutUrl);
     }
 }
